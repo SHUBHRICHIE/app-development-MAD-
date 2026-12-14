@@ -1,0 +1,176 @@
+//MainActivity.java
+package com.example.claculator; 
+
+import android.os.Bundle; 
+import android.widget.Button; 
+import android.widget.EditText; 
+
+import androidx.activity.EdgeToEdge; 
+import androidx.appcompat.app.AppCompatActivity; 
+import androidx.core.graphics.Insets; 
+import androidx.core.view.ViewCompat; 
+import androidx.core.view.WindowInsetsCompat; 
+
+public class MainActivity extends AppCompatActivity { 
+
+ EditText input; 
+
+ Button one, two, three, four, five, six, seven, eight, nine; 
+ Button add, sub, mul, equal, point, DEL, clear; 
+
+ String operator = ""; 
+ double firstNumber = 0; 
+ boolean newInput = true; 
+
+ @Override 
+ protected void onCreate(Bundle savedInstanceState) { 
+ super.onCreate(savedInstanceState); 
+
+ EdgeToEdge.enable(this); 
+ setContentView(R.layout.activity_main); 
+
+ // EditText 
+ input = findViewById(R.id.input); 
+
+ // Number buttons 
+ one = findViewById(R.id.one); 
+ two = findViewById(R.id.two); 
+ three = findViewById(R.id.three); 
+ four = findViewById(R.id.four); 
+ five = findViewById(R.id.five); 
+ six = findViewById(R.id.six); 
+ seven = findViewById(R.id.seven); 
+ eight = findViewById(R.id.eight); 
+ nine = findViewById(R.id.nine); 
+
+ // Operator buttons 
+ add = findViewById(R.id.add); 
+ sub = findViewById(R.id.sub); 
+ mul = findViewById(R.id.mul); 
+
+ // Other buttons 
+ equal = findViewById(R.id.equal); 
+ point = findViewById(R.id.point); 
+ DEL = findViewById(R.id.DEL); 
+ clear = findViewById(R.id.clear); 
+
+ // Number button clicks 
+ one.setOnClickListener(v -> number("1")); 
+ two.setOnClickListener(v -> number("2")); 
+ three.setOnClickListener(v -> number("3")); 
+ four.setOnClickListener(v -> number("4")); 
+ five.setOnClickListener(v -> number("5")); 
+ six.setOnClickListener(v -> number("6")); 
+ seven.setOnClickListener(v -> number("7")); 
+ eight.setOnClickListener(v -> number("8")); 
+ nine.setOnClickListener(v -> number("9")); 
+
+ // Operator clicks 
+ add.setOnClickListener(v -> calculate("+")); 
+ sub.setOnClickListener(v -> calculate("-")); 
+ mul.setOnClickListener(v -> calculate("*")); 
+
+ // Decimal point 
+ point.setOnClickListener(v -> { 
+ if (newInput) { 
+ input.setText("0."); 
+ newInput = false; 
+ } else if (!input.getText().toString().contains(".")) { 
+ input.append("."); 
+ } 
+ }); 
+
+ // Equal button 
+ equal.setOnClickListener(v -> result()); 
+
+ // Delete button 
+ DEL.setOnClickListener(v -> { 
+ String text = input.getText().toString(); 
+
+ if (!text.isEmpty()) { 
+ input.setText(text.substring(0, text.length() - 1)); 
+ } 
+ }); 
+
+ // Clear button 
+ clear.setOnClickListener(v -> { 
+ input.setText(""); 
+ operator = ""; 
+ firstNumber = 0; 
+ newInput = true; 
+ }); 
+
+ // Edge-to-edge screen adjustment 
+ ViewCompat.setOnApplyWindowInsetsListener( 
+ findViewById(R.id.main), (v, insets) -> { 
+
+ Insets systemBars = insets.getInsets( 
+ WindowInsetsCompat.Type.systemBars()); 
+
+ v.setPadding( 
+ systemBars.left, 
+ systemBars.top, 
+ systemBars.right, 
+ systemBars.bottom 
+ ); 
+
+ return insets; 
+ }); 
+ } 
+
+ // Display numbers 
+ private void number(String num) { 
+ if (newInput) { 
+ input.setText(num); 
+ newInput = false; 
+ } else { 
+ input.append(num); 
+ } 
+ } 
+
+ // Store first number and operator 
+ private void calculate(String op) { 
+ String value = input.getText().toString(); 
+
+ if (value.isEmpty()) return; 
+
+ firstNumber = Double.parseDouble(value); 
+ operator = op; 
+ newInput = true; 
+ } 
+
+ // Calculate result 
+ private void result() { 
+ String value = input.getText().toString(); 
+
+ if (value.isEmpty() || operator.isEmpty()) return; 
+
+ double secondNumber = Double.parseDouble(value); 
+ double answer = 0; 
+
+ switch (operator) { 
+
+ case "+": 
+ answer = firstNumber + secondNumber; 
+ break; 
+
+ case "-": 
+ answer = firstNumber - secondNumber; 
+ break; 
+
+ case "*": 
+ answer = firstNumber * secondNumber; 
+ break; 
+ } 
+
+ // Display result 
+ if (answer == (long) answer) { 
+ input.setText(String.valueOf((long) answer)); 
+ } else { 
+ input.setText(String.valueOf(answer)); 
+ } 
+
+ operator = ""; 
+ newInput = true; 
+ } 
+} 
